@@ -22,10 +22,12 @@ export const schemas = {
   inventory, inventoryUpdate: inventory.omit({ branch: true }).partial(),
   table, tableUpdate: table.omit({ branch: true }).partial().extend({ active: z.boolean().optional() }),
   qr: strict({ qrToken: z.string().regex(/^[a-f0-9]{64}$/) }),
-  order: strict({ requestId: z.string().uuid(), items: z.array(strict({ foodItem: id, quantity: z.number().int().min(1).max(30) })).min(1).max(30).refine(items => new Set(items.map(x => x.foodItem)).size === items.length, 'Duplicate food item'), notes: optionalText(500) }),
+  order: strict({ requestId: z.string().uuid(), items: z.array(strict({ foodItem: id, quantity: z.number().int().min(1).max(30) })).min(1).max(30).refine(items => new Set(items.map(x => x.foodItem)).size === items.length, 'Duplicate food item'), notes: optionalText(500), couponCode: z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{2,20}$/).optional() }),
   orderStatus: strict({ status: z.enum(['accepted','preparing','ready','served','cancelled']) }),
   request: strict({ kind: z.enum(['waiter','water','bill']) }),
   feedback: strict({ order: id, rating: z.number().int().min(1).max(5), comment: optionalText(1000) }),
+  coupon: strict({code:z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{2,20}$/),percent:z.number().int().min(1).max(90),minimum:price,active:z.boolean().optional(),expiresAt:z.coerce.date().optional()}),
+  couponUpdate: strict({percent:z.number().int().min(1).max(90).optional(),minimum:price.optional(),active:z.boolean().optional(),expiresAt:z.coerce.date().optional()}),
   subscription: strict({ plan: z.enum(['basic','professional','enterprise']), status: z.enum(['trial','active','expired','cancelled']), startsAt: z.coerce.date(), endsAt: z.coerce.date() }).refine(v => v.endsAt > v.startsAt, 'Invalid date range'),
   paymentVerify: strict({ razorpay_order_id: text(100), razorpay_payment_id: text(100), razorpay_signature: z.string().regex(/^[a-f0-9]{64}$/) })
 };

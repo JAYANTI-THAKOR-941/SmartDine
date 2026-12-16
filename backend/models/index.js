@@ -13,3 +13,5 @@ export { default as StaffRequest } from './StaffRequest.js';
 export { default as Feedback } from './Feedback.js';
 export { default as Inventory } from './Inventory.js';
 export { default as Subscription } from './Subscription.js';
+export { default as Coupon } from './Coupon.js';
+export { default as AuditLog } from './AuditLog.js';

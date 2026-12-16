@@ -1,4 +1,4 @@
-import { Table, TableSession, Restaurant, Branch, Category, FoodItem, Order, OrderItem, StaffRequest, Feedback, Invoice } from '../models/index.js';
+import { Table, TableSession, Restaurant, Branch, Category, FoodItem, Order, OrderItem, StaffRequest, Feedback, Invoice, Coupon } from '../models/index.js';
 import { randomToken, digest } from '../utils/security.js';
 import { requireValue, HttpError } from '../utils/errors.js';
 import { transaction } from '../services/transactions.js';
@@ -36,9 +36,12 @@ export async function order(req, res) {
     });
     const cats = await Category.countDocuments({ restaurant: s.restaurant, active: true, _id: { $in: [...new Set(lines.map(i => String(i.category)))] } }).session(db);
     if (cats !== new Set(lines.map(i => String(i.category))).size) throw new HttpError(400, 'Food category unavailable');
-    const total = lines.reduce((sum, line) => sum + line.total, 0);
+    const subtotal = lines.reduce((sum, line) => sum + line.total, 0);
+    let discount=0;let couponCode;
+    if(req.body.couponCode){const coupon=requireValue(await Coupon.findOne({restaurant:s.restaurant,code:req.body.couponCode,active:true,$or:[{expiresAt:{$exists:false}},{expiresAt:{$gt:new Date()}}]}).session(db),400,'Coupon invalid or expired');if(subtotal<coupon.minimum)throw new HttpError(400,'Coupon minimum order not met');discount=Math.floor(subtotal*coupon.percent/100);couponCode=coupon.code;}
+    const total=subtotal-discount;
     if (total > 1000000000) throw new HttpError(400, 'Order exceeds maximum total');
-    const [created] = await Order.create([{ restaurant: s.restaurant, branch: s.branch, table: s.table, session: s._id, requestId: req.body.requestId, total, notes: req.body.notes }], { session: db });
+    const [created] = await Order.create([{ restaurant: s.restaurant, branch: s.branch, table: s.table, session: s._id, requestId: req.body.requestId, subtotal, discount, couponCode, total, notes: req.body.notes }], { session: db });
     await OrderItem.insertMany(lines.map(({ category, ...line }) => ({ ...line, order: created._id })), { session: db });
     return { order: created, created: true };
   });
