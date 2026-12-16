@@ -15,6 +15,7 @@ export const branches = crud(Branch);
 export const categories = crud(Category);
 export const food = crud(FoodItem, async req => {
   if (req.body.category) requireValue(await Category.exists({ _id: req.body.category, restaurant: req.tenant }), 404, 'Category not found');
+  if(req.body.recipe?.length){const count=await Inventory.countDocuments({restaurant:req.tenant,_id:{$in:req.body.recipe.map(x=>x.inventory)}});requireValue(count===req.body.recipe.length,400,'Invalid recipe ingredient');}
 });
 export const inventory = crud(Inventory, async req => {
   if (req.body.branch) requireValue(await Branch.exists({ _id: req.body.branch, restaurant: req.tenant, active: true }), 404, 'Branch not found');

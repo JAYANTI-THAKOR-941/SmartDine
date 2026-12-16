@@ -7,7 +7,7 @@ const restaurant = strict({ name: text(), slug: z.string().trim().toLowerCase().
 const account = strict({ name: text(), email, password });
 const branch = strict({ name: text(), address: optionalText(), active: z.boolean().optional() });
 const category = strict({ name: text(), active: z.boolean().optional() });
-const food = strict({ category: id, name: text(), description: optionalText(1000), imageUrl: z.union([z.literal(''), z.string().url().max(1000).refine(v => v.startsWith('https://'), 'HTTPS URL required')]).optional(), price, vegetarian: z.boolean().optional(), available: z.boolean().optional() });
+const food = strict({ category: id, name: text(), description: optionalText(1000), imageUrl: z.union([z.literal(''), z.string().url().max(1000).refine(v => v.startsWith('https://'), 'HTTPS URL required')]).optional(), price, recipe: z.array(strict({inventory:id,quantity:z.number().finite().positive().max(100000)})).max(30).refine(x=>new Set(x.map(i=>i.inventory)).size===x.length,'Duplicate ingredient').optional(), vegetarian: z.boolean().optional(), available: z.boolean().optional() });
 const inventory = strict({ branch: id, name: text(), unit: text(30), quantity: z.number().finite().min(0).max(1e9), reorderLevel: z.number().finite().min(0).max(1e9).optional() });
 const table = strict({ branch: id, number: text(30), capacity: z.number().int().min(1).max(100).optional() });
 export const schemas = {

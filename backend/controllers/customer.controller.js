@@ -19,7 +19,7 @@ export async function enter(req, res) {
 export async function menu(req, res) {
   const restaurant = req.session.restaurant;
   const categories = await Category.find({ restaurant, active: true }).sort({ name: 1 });
-  const items = await FoodItem.find({ restaurant, available: true, category: { $in: categories.map(x => x._id) } }).sort({ name: 1 }).limit(500);
+  const items = await FoodItem.find({ restaurant, available: true, category: { $in: categories.map(x => x._id) } }).select('-recipe').sort({ name: 1 }).limit(500);
   res.json({ categories, items });
 }
 export async function order(req, res) {
