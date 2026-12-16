@@ -1,0 +1,13 @@
+import { Router } from 'express';
+import { authenticate, roles } from '../middleware/auth.middleware.js';
+import { body, pathId } from '../middleware/validate.middleware.js';
+import { schemas } from '../validators/schemas.js';
+import * as c from '../controllers/admin.controller.js';
+const r = Router();
+r.use(authenticate, roles('superadmin'));
+r.get('/restaurants', c.listRestaurants);
+r.post('/restaurants', body(schemas.onboard), c.onboard);
+r.patch('/restaurants/:id', pathId, body(schemas.restaurantUpdate), c.updateRestaurant);
+r.put('/restaurants/:id/subscription', pathId, body(schemas.subscription), c.setSubscription);
+r.get('/subscriptions', c.listSubscriptions);
+export default r;

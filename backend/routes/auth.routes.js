@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
+import { body } from '../middleware/validate.middleware.js';
+import { authenticate } from '../middleware/auth.middleware.js';
+import { schemas } from '../validators/schemas.js';
+import { login, me } from '../controllers/auth.controller.js';
+const r = Router();
+r.post('/login', rateLimit({ windowMs: 15*60*1000, limit: 15, standardHeaders: 'draft-7', legacyHeaders: false }), body(schemas.login), login);
+r.get('/me', authenticate, me);
+export default r;

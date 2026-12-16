@@ -60,7 +60,7 @@ Use Node.js 22.12 or newer and an accessible MongoDB Atlas deployment.
 4. In a second terminal, open frontend, run npm install and npm run dev. Open http://localhost:5173.
 5. GET http://localhost:8000/api/health returns 200 and database connected when the server is ready.
 
-The frontend Vite server proxies API requests during local development. For separate production deployments set VITE_API_BASE_URL and CLIENT_URL to the appropriate origins. Production authentication, tenant authorization, validation, secure Socket.IO rooms and payment verification are not yet implemented.
+The frontend Vite server proxies API requests during local development. For separate production deployments set VITE_API_BASE_URL and CLIENT_URL to the appropriate origins. The backend now includes JWT staff authentication, restaurant-scoped authorization, request validation, Socket.IO staff rooms, and a Razorpay verification foundation. See [backend API](docs/backend-api.md) for setup, endpoint contracts, and limitations. Set JWT_SECRET and seed the first superadmin before using protected endpoints.
 
 ## Checks
 
@@ -69,4 +69,4 @@ The frontend Vite server proxies API requests during local development. For sepa
 
 ## Status
 
-Initial MERN foundation. The dashboard is a development preview, and business modules remain placeholders. Atlas database and 15 empty collections are provisioned; the application connection must still be tested using local credentials. Atlas credentials and deployment are not included.
+Backend MVP implementation added. Frontend remains a development preview and has not been connected to the business endpoints. Atlas database and 15 collections were provisioned; application runtime and gateway testing remain pending. Atlas credentials and deployment are not included.
