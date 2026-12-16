@@ -54,7 +54,7 @@ SmartDine/
 
 Use Node.js 22.12 or newer and an accessible MongoDB Atlas deployment.
 
-1. In Atlas, create a database user with appropriate access to the smartdine database. Add your development IP to the network access list. Copy the Drivers connection string and replace placeholders; URL-encode special characters in the password.
+1. The SmartDine Atlas database and initial collections have been provisioned. Use the dedicated database user with readWrite access restricted to smartdine. Set or reset its password securely in Atlas, ensure your development IP is allowed, and copy the Drivers connection string. URL-encode special characters in the password. Do not publish your credentials.
 2. Open a terminal in backend and run npm install. Copy .env.example to .env and set MONGODB_URI with the actual Atlas URI. Never commit .env.
 3. Run npm run dev in backend. The API listens on http://localhost:8000.
 4. In a second terminal, open frontend, run npm install and npm run dev. Open http://localhost:5173.
@@ -69,4 +69,4 @@ The frontend Vite server proxies API requests during local development. For sepa
 
 ## Status
 
-Initial MERN foundation. The dashboard is a development preview, and business modules remain placeholders. Atlas credentials and deployment are not included.
+Initial MERN foundation. The dashboard is a development preview, and business modules remain placeholders. Atlas database and 15 empty collections are provisioned; the application connection must still be tested using local credentials. Atlas credentials and deployment are not included.
