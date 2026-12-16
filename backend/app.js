@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
 import { auditMutations } from './middleware/audit.middleware.js';
+import { paymentWebhook } from './controllers/webhook.controller.js';
 import healthRouter from './routes/health.routes.js';
 import auth from './routes/auth.routes.js';
 import admin from './routes/admin.routes.js';
@@ -15,6 +16,7 @@ export function createApp({ clientOrigin = 'http://localhost:5173' } = {}) {
   app.disable('x-powered-by');
   app.use(helmet());
   app.use(cors({ origin: clientOrigin, allowedHeaders: ['Content-Type','Authorization','X-Session-Token'] }));
+  app.post('/api/webhooks/razorpay', express.raw({type:'application/json',limit:'128kb'}), paymentWebhook);
   app.use(express.json({ limit: '128kb' }));
   if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
   app.use('/api', rateLimit({ windowMs: 60000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false }));

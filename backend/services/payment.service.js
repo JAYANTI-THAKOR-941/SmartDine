@@ -13,8 +13,9 @@ export function validSignature(order, payment, signature) {
 }
 export async function markPaid(order, payment, db) {
   if (order.status === 'cancelled') throw new HttpError(409, 'Order cancelled');
-  payment.status = 'paid'; await payment.save({ session: db });
-  order.paymentStatus = 'paid'; await order.save({ session: db });
+  if(payment.status!=='paid'){payment.status='paid';payment.paidAt=new Date();await payment.save({session:db});}
+  else if(payment.isModified('gatewayPaymentId'))await payment.save({session:db});
+  if(order.paymentStatus!=='paid'){order.paymentStatus='paid';await order.save({session:db});}
   const invoice = await Invoice.findOneAndUpdate({ order: order._id }, { $setOnInsert: { restaurant: order.restaurant, payment: payment._id, number: 'SD-' + order.id.toUpperCase(), total: order.total, issuedAt: new Date() } }, { upsert: true, new: true, session: db, runValidators: true });
   return { payment, invoice };
 }

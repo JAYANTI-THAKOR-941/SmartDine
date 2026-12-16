@@ -39,7 +39,7 @@ export async function dashboard(req, res) {
   const today = new Date(); today.setUTCHours(0,0,0,0);
   const [counts, revenue, requests] = await Promise.all([
     Order.aggregate([{ $match: { restaurant: req.tenant, createdAt: { $gte: today } } }, { $group: { _id: '$status', count: { $sum: 1 } } }]),
-    Payment.aggregate([{ $match: { restaurant: req.tenant, status: 'paid', updatedAt: { $gte: today } } }, { $group: { _id: null, total: { $sum: '$amount' } } }]),
+    Payment.aggregate([{ $match: { restaurant: req.tenant, status: 'paid', $or:[{paidAt:{$gte:today}},{paidAt:{$exists:false},updatedAt:{$gte:today}}] } }, { $group: { _id: null, total: { $sum: '$amount' } } }]),
     StaffRequest.countDocuments({ restaurant: req.tenant, status: 'pending' })
   ]);
   res.json({ dateUTC: today, orderCounts: counts, paidRevenuePaise: revenue[0]?.total || 0, pendingRequests: requests });

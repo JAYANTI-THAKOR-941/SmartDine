@@ -30,7 +30,7 @@ export async function receipt(req,res){
 export async function report(req,res){
  const start=new Date(String(req.query.start||'')),end=new Date(String(req.query.end||''));
  if(!Number.isFinite(+start)||!Number.isFinite(+end)||end<=start||end-start>367*86400000)throw new HttpError(400,'Choose a valid date range of up to 366 days');
- const rows=await Payment.aggregate([{$match:{restaurant:req.tenant,status:'paid',updatedAt:{$gte:start,$lt:end}}},{$group:{_id:{$dateToString:{format:'%Y-%m-%d',date:'$updatedAt',timezone:'Asia/Kolkata'}},revenue:{$sum:'$amount'},payments:{$sum:1}}},{$sort:{_id:1}}]);
+ const rows=await Payment.aggregate([{$match:{restaurant:req.tenant,status:'paid',$or:[{paidAt:{$gte:start,$lt:end}},{paidAt:{$exists:false},updatedAt:{$gte:start,$lt:end}}]}},{$group:{_id:{$dateToString:{format:'%Y-%m-%d',date:{$ifNull:['$paidAt','$updatedAt']},timezone:'Asia/Kolkata'}},revenue:{$sum:'$amount'},payments:{$sum:1}}},{$sort:{_id:1}}]);
  res.json({timezone:'Asia/Kolkata',rows,total:rows.reduce((n,r)=>n+r.revenue,0)});
 }
 export async function audit(req,res){res.json(await AuditLog.find({restaurant:req.tenant}).sort({createdAt:-1}).limit(limit(req)));}
