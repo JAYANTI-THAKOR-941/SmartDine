@@ -12,3 +12,7 @@ Configure the actual Atlas URI and a random JWT_SECRET (minimum 32 characters). 
 4. Configure only Razorpay test keys and VITE_ENABLE_TEST_PAYMENTS=true, verify captured amount. Do not use live payments until webhook, refund, reconciliation and settlement compliance are complete.
 5. Use render.yaml to deploy backend (free plan may sleep), set secrets in dashboard. Deploy frontend through Vercel with frontend root and VITE_API_BASE_URL. Set backend CLIENT_URL and PUBLIC_MENU_URL to real frontend origin. Verify health, HTTPS, QR and Socket.IO. Restrict Atlas network access appropriately.
 6. Before production, rotate demo passwords, disable demo accounts, verify backups and monitoring. GST invoices require verified legal/tax details. No automatic subscription billing yet. External notification credentials and opted-in recipients are not configured.
+
+## Advanced code
+
+See [advanced features](advanced-features.md) for coupons, receipt PDFs, account recovery, Cloudinary, stock recipes, reports, audit, notifications and CI. These implementations require runtime and provider verification; do not treat code as a production certification.
