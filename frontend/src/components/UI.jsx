@@ -13,7 +13,7 @@ export function Notice({ error, success }) {
 export function Loading() { return <div role="status" className="empty"><LoaderCircle className="spin" size={25}/> Loading…</div>; }
 export function Empty({ text = 'No records yet.' }) { return <div className="empty"><Inbox size={27}/><p>{text}</p></div>; }
 export function Refresh({ onClick }) { return <button type="button" className="btn btn-outline" onClick={onClick}><RefreshCw size={16}/> Refresh</button>; }
-export function Badge({ value }) { return <span className={'status status-' + String(value).toLowerCase()}>{human(value)}</span>; }
+export function Badge({ value }) { return <span className={'status status-' + String(value).toLowerCase().replaceAll(' ','-')}>{human(value)}</span>; }
 export function Stat({ label, value, detail, icon: Icon }) { return <article className="stat"><div className="stat-top"><span>{label}</span>{Icon && <Icon size={20}/>}</div><strong>{value}</strong>{detail && <small>{detail}</small>}</article>; }
 export function Modal({ title, children, onClose }) {
   return <div className="modal-shade" onClick={onClose}><section role="dialog" aria-modal="true" aria-label={title} className="modal" onClick={e => e.stopPropagation()}><div className="modal-head"><h2>{title}</h2><button className="icon-btn" type="button" aria-label="Close dialog" onClick={onClose}><X size={21}/></button></div>{children}</section></div>;

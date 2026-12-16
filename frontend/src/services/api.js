@@ -14,11 +14,12 @@ export async function api(path, { method = 'GET', body, token, sessionToken, sig
     if (error.name === 'AbortError') throw error;
     throw new ApiError('Cannot reach SmartDine API. Check your connection and try again.', 0);
   }
-  const data = await response.json().catch(() => null);
+  let data; let parsed = true;
+  try { data = await response.json(); } catch { parsed = false; }
   if (!response.ok) {
     const detail = data?.issues?.map(x => x.path.join('.') + ': ' + x.message).join('; ');
     throw new ApiError(detail || data?.message || 'Request failed (' + response.status + ')', response.status, data?.issues);
   }
-  if (data === null) throw new ApiError('API returned an unexpected response', response.status);
+  if (!parsed) throw new ApiError('API returned an unexpected response', response.status);
   return data;
 }
