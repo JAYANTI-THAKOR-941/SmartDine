@@ -70,3 +70,7 @@ The frontend Vite server proxies API requests during local development. For sepa
 ## Status
 
 Backend MVP implementation added. Frontend MVP now includes role-based dashboards and guest QR ordering wired to business APIs. See [frontend guide](docs/frontend.md) for routes, setup and limitations. Atlas database and 15 collections were provisioned; application runtime, frontend build and gateway testing remain pending. Atlas credentials and deployment are not included.
+
+## Demo and release
+
+Atlas demo data is provisioned. See [release checklist](docs/release-checklist.md) for private demo QR generation, password changes, testing and deployment configuration. Runtime verification and live deployment remain pending.

@@ -5,5 +5,5 @@ export default model('User', {
   passwordHash: { type: String, required: true, select: false },
   role: { type: String, enum: ['superadmin','owner','manager','kitchen','waiter','cashier'], required: true },
   restaurant: ref('Restaurant', false),
-  active: { type: Boolean, default: true }
+  active: { type: Boolean, default: true }, passwordChangedAt: Date
 }, [[{ email: 1 }, { unique: true }]], 'users');

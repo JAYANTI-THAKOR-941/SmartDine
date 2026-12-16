@@ -5,6 +5,7 @@ export async function resolveUser(token) {
   let payload;
   try { payload = verifyUser(token); } catch { throw new HttpError(401, 'Invalid or expired access token'); }
   const user = requireValue(await User.findOne({ _id: payload.sub, active: true }), 401, 'Account unavailable');
+  if (user.passwordChangedAt && payload.iat * 1000 <= user.passwordChangedAt.getTime()) throw new HttpError(401, 'Password changed; sign in again');
   if (user.role !== 'superadmin') requireValue(await Restaurant.exists({ _id: user.restaurant, active: true }), 403, 'Restaurant unavailable');
   return user;
 }
