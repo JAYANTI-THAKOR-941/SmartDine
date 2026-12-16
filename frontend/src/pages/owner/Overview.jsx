@@ -1,0 +1,10 @@
+import { Link } from 'react-router-dom';
+import { Wallet, ClipboardList, Bell, Store } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { useResource } from '../../hooks/useResource.js';
+import { PageTitle, Stat, Notice, Loading, Refresh, Badge } from '../../components/UI.jsx';
+import { money, human } from '../../utils/format.js';
+export default function Overview(){
+  const {request}=useAuth();const r=useResource(request,'/restaurant/dashboard',{interval:30000});const profile=useResource(request,'/restaurant/profile');const data=r.data;
+  return <><PageTitle eyebrow="RESTAURANT OVERVIEW" title={profile.data?.name||'Your restaurant'} description="Monitor your daily restaurant activity."><Refresh onClick={()=>{r.refresh();profile.refresh();}}/><Link to="/owner/orders" className="btn btn-primary">View orders</Link></PageTitle><Notice error={r.error||profile.error}/>{r.loading?<Loading/>:data&&<><div className="stats-grid"><Stat label="Paid revenue" value={money(data.paidRevenuePaise)} detail="Today · UTC" icon={Wallet}/><Stat label="Orders today" value={data.orderCounts.reduce((n,x)=>n+x.count,0)} icon={ClipboardList}/><Stat label="Pending requests" value={data.pendingRequests} icon={Bell}/></div><div className="dashboard-grid"><section className="panel"><h2>Order status breakdown</h2>{['pending','accepted','preparing','ready','served','cancelled'].map(status=>{const n=data.orderCounts.find(x=>x._id===status)?.count||0;const total=data.orderCounts.reduce((a,x)=>a+x.count,0);return <div className="bar-row" key={status}><Badge value={status}/><div className="bar-track"><div style={{width:(total?n/total*100:0)+'%'}}/></div><b>{n}</b></div>;})}</section><section className="panel"><h2>Quick access</h2><div className="quick-links">{[['food-items','Manage food items'],['tables','Tables and QR codes'],['requests','Guest requests'],['inventory','Inventory']].map(([to,label])=><Link key={to} to={'/owner/'+to}>{label}<span>→</span></Link>)}</div></section></div></>}</>;
+}

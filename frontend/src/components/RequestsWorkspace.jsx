@@ -1,0 +1,7 @@
+import { useState } from 'react';
+import { useAuth } from '../context/AuthContext.jsx';
+import { useResource } from '../hooks/useResource.js';
+import { useLiveUpdates } from '../hooks/useLiveUpdates.js';
+import { PageTitle, Notice, Loading, DataTable, Badge, Refresh } from './UI.jsx';
+import { shortId, dateTime, human } from '../utils/format.js';
+export default function RequestsWorkspace(){const {request}=useAuth();const r=useResource(request,'/restaurant/requests',{interval:15000});const connected=useLiveUpdates(r.refresh,'requests:changed');const [busy,setBusy]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState('');async function resolve(row){setBusy(true);setError('');setSuccess('');try{await request('/restaurant/requests/'+row._id+'/resolve',{method:'PATCH'});setSuccess('Request resolved.');r.refresh();}catch(e){setError(e.message);}finally{setBusy(false);}}return <><PageTitle title="Guest requests" description="Respond to requests for waiter assistance, water and bills."><Badge value={connected?'live':'polling'}/><Refresh onClick={r.refresh}/></PageTitle><Notice error={error||r.error} success={success}/><section className="panel">{r.loading?<Loading/>:<DataTable rows={r.data||[]} columns={[{key:'kind',label:'Request',render:r=>human(r.kind)},{key:'table',label:'Table reference',render:r=>'#'+shortId(r.table)},{key:'createdAt',label:'Requested',render:r=>dateTime(r.createdAt)}]} actions={row=><button disabled={busy} className="btn btn-primary btn-small" onClick={()=>resolve(row)}>Resolve</button>}/>}</section></>;}

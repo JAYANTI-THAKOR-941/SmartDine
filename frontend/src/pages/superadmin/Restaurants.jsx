@@ -1,0 +1,12 @@
+import { useState } from 'react';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { useResource } from '../../hooks/useResource.js';
+import { PageTitle, Notice, Modal, DataTable, Badge, Refresh, Loading } from '../../components/UI.jsx';
+import RecordForm from '../../components/RecordForm.jsx';
+const fields=[{name:'name',label:'Restaurant name',required:true},{name:'slug',label:'URL slug',required:true,hint:'lowercase words separated by hyphens'},{name:'address',label:'Address',wide:true},{name:'phone',label:'Phone'},{name:'ownerName',label:'Owner name',required:true},{name:'ownerEmail',label:'Owner email',type:'email',required:true},{name:'ownerPassword',label:'Owner password',type:'password',required:true,minLength:12,maxLength:72,autoComplete:'new-password',hint:'At least 12 characters'}];
+const edit=[{name:'name',label:'Restaurant name',required:true},{name:'address',label:'Address'},{name:'phone',label:'Phone'},{name:'active',label:'Active restaurant',type:'checkbox'}];
+export default function Restaurants(){
+  const {request}=useAuth();const r=useResource(request,'/admin/restaurants?limit=100');const [editor,setEditor]=useState(null),[success,setSuccess]=useState('');
+  async function save(v){if(editor.row){await request('/admin/restaurants/'+editor.row._id,{method:'PATCH',body:v});}else{const {ownerName,ownerEmail,ownerPassword,...restaurant}=v;await request('/admin/restaurants',{method:'POST',body:{restaurant,owner:{name:ownerName,email:ownerEmail,password:ownerPassword}}});}setEditor(null);setSuccess('Restaurant saved.');r.refresh();}
+  return <><PageTitle title="Restaurants" description="Onboard restaurants and create their owner account."><Refresh onClick={r.refresh}/><button className="btn btn-primary" onClick={()=>setEditor({})}>Add restaurant</button></PageTitle><Notice error={r.error} success={success}/><section className="panel">{r.loading?<Loading/>:<DataTable rows={r.data||[]} columns={[{key:'name',label:'Restaurant'},{key:'slug',label:'Slug'},{key:'phone',label:'Phone'},{key:'active',label:'Status',render:x=><Badge value={x.active?'active':'inactive'}/>}]} actions={row=><button className="btn btn-small btn-outline" onClick={()=>setEditor({row})}>Edit</button>}/>}</section>{editor&&<Modal title={editor.row?'Edit restaurant':'Onboard restaurant'} onClose={()=>setEditor(null)}><RecordForm fields={editor.row?edit:fields} initial={editor.row||{}} submit={save} onCancel={()=>setEditor(null)}/></Modal>}</>;
+}

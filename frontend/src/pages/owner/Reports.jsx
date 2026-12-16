@@ -1,0 +1,8 @@
+import { useAuth } from '../../context/AuthContext.jsx';
+import { useResource } from '../../hooks/useResource.js';
+import ResourcePage from '../../components/ResourcePage.jsx';
+import { PageTitle, Notice, Loading, Badge, Empty, Refresh } from '../../components/UI.jsx';
+import { money, shortId, dateTime, human } from '../../utils/format.js';
+export function Feedback(){return <ResourcePage title="Guest feedback" description="Ratings from completed paid orders." path="/restaurant/feedback" columns={[{key:'order',label:'Order',render:r=>'#'+shortId(r.order)},{key:'rating',label:'Rating',render:r=>r.rating+' / 5'},{key:'comment',label:'Comment'},{key:'createdAt',label:'Date',render:r=>dateTime(r.createdAt)}]}/>;}
+export function Invoices(){return <ResourcePage title="Payment receipts" description="Payment records, not GST tax invoices." path="/restaurant/invoices" columns={[{key:'number',label:'Receipt number'},{key:'order',label:'Order',render:r=>'#'+shortId(r.order)},{key:'total',label:'Total',render:r=>money(r.total)},{key:'issuedAt',label:'Issued',render:r=>dateTime(r.issuedAt)}]}/>;}
+export function Subscription(){const {request}=useAuth();const r=useResource(request,'/restaurant/subscription');return <><PageTitle title="Subscription" description="Your current administrative plan."><Refresh onClick={r.refresh}/></PageTitle><Notice error={r.error}/><section className="panel">{r.loading?<Loading/>:r.data?<div className="subscription-card"><Badge value={r.data.status}/><h2>{human(r.data.plan)} plan</h2><p>Starts: {dateTime(r.data.startsAt)}</p><p>Ends: {dateTime(r.data.endsAt)}</p><small className="muted">Contact the platform administrator to change your plan.</small></div>:<Empty text="No subscription record assigned."/>}</section></>;}
