@@ -2,6 +2,7 @@ import { Table, TableSession, Restaurant, Branch, Category, FoodItem, Order, Ord
 import { randomToken, digest } from '../utils/security.js';
 import { requireValue, HttpError } from '../utils/errors.js';
 import { transaction } from '../services/transactions.js';
+import { notifyOrder } from '../services/notifications.js';
 import { publish } from '../services/events.js';
 import { limit } from '../middleware/validate.middleware.js';
 export async function enter(req, res) {
@@ -45,7 +46,7 @@ export async function order(req, res) {
     await OrderItem.insertMany(lines.map(({ category, ...line }) => ({ ...line, order: created._id })), { session: db });
     return { order: created, created: true };
   });
-  if (result.created) publish(s.restaurant, 'orders:changed', { id: result.order.id });
+  if (result.created) { publish(s.restaurant, 'orders:changed', { id: result.order.id }); void notifyOrder(result.order).catch(()=>console.error('Notification failed')); }
   res.status(result.created ? 201 : 200).json(result.order);
 }
 export async function orders(req, res) { res.json(await Order.find({ session: req.session._id }).sort({ createdAt: -1 }).limit(limit(req))); }
