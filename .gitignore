@@ -1,22 +1,16 @@
-# Python / Django
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-*.sqlite3
-backend/media/
-backend/staticfiles/
-.pytest_cache/
-.coverage
-# React / Node
+# Node and frontend builds
 node_modules/
 dist/
 build/
+coverage/
+*.log
+
 # Secrets
 .env
 .env.*
 !.env.example
-# Editors / OS
+
+# Local editor and operating system
 .vscode/
 .idea/
 .DS_Store
